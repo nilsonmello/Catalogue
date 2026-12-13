@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 473010ce597c8794db244203b60e938e, type: 3}
+  m_Name: OrbitingMoonSettings
+  m_EditorClassIdentifier: Assembly-CSharp::OrbitingMoonSettings
+  count: {x: 1, y: 3}
+  orbitRadiusTiers:
+  - label: Distante
+    range: {x: 2.5, y: 3.2}
+    weight: 20
+  inclination: {x: 8, y: 25}
+  orbitTilt: {x: -15, y: 15}
+  speed: {x: 10, y: 35}
+  allowRetrograde: 1
+  radiusPixelsTiers:
+  - label: Pequena
+    range: {x: 2, y: 2}
+    weight: 50
+  - label: "M\xE9dia"
+    range: {x: 3, y: 3}
+    weight: 35
+  - label: Grande
+    range: {x: 4, y: 4}
+    weight: 15
+  colors: []
+  shaded: 1
+  descriptions:
+  - A Tiny Moon
+  - It looks abandoned
+  - Maybe you could live there
+  - It seems to have water
+  - There is something moving there
+  - It is very quiet
+  - Something is buried here
+  - A light blinks on the surface
+  - It seems to be hollow
+  - No one has landed here
+  - It looks like it was once a planet
+  - There are footprints
+  - It is slowly drifting away
+  - The surface is covered in ice
+  - Maybe someone is waiting here
+  - It keeps showing the same face
+  - Something is broadcasting from it
+  - It looks older than its planet
+  - The craters look like writing
+  - It hums when you get close
+  pathColor: {r: 0.8207547, g: 0, b: 0.32830197, a: 1}
+  pathDotSpacing: -1
+  pathDotSize: 1
+  frontSortingOffset: 234
+  backSortingOffset: -2
