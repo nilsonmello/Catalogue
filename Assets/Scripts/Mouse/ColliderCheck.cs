@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,6 +12,9 @@ public class ColliderCheck : MonoBehaviour
 
     public bool lockOnUIClick = false;
     public bool blockWorldClicksOverUI = false;
+
+    public event Action<Collider2D> SelectionChanged;
+    public Collider2D SelectedCollider => hasSelectedWorld ? selectedCollider : null;
 
     private Vector2 mousePosition;
 
@@ -79,12 +83,43 @@ public class ColliderCheck : MonoBehaviour
         if (currentPath != null) currentPath.SetVisible(true);
     }
 
+    public void SelectCollider(Collider2D target)
+    {
+        if (target == null) return;
+
+        CircleCollider2D targetCircle = target.GetComponent<CircleCollider2D>();
+
+        selectedCollider = target;
+        hasSelectedWorld = true;
+
+        follow.following = true;
+        follow.uiTarget = null;
+        follow.objectTransform = target.transform;
+        follow.circleCollider = targetCircle;
+
+        if (targetCircle != null)
+        {
+            follow.ChangeSize(new Vector2(targetCircle.radius * 2, targetCircle.radius * 2));
+        }
+
+        if (infoPanel != null)
+        {
+            var info = target.GetComponent<CelestialInfo>();
+            if (info != null) infoPanel.Show(info);
+            else infoPanel.Hide();
+        }
+
+        SetPath(target.GetComponent<OrbitPath>());
+        SelectionChanged?.Invoke(target);
+    }
+
     void CheckClick()
     {
         if (hoveredUI != null)
         {
             if (!lockOnUIClick) return;
 
+            bool hadSelection = hasSelectedWorld;
             hasSelectedWorld = false;
             selectedCollider = null;
 
@@ -96,6 +131,8 @@ public class ColliderCheck : MonoBehaviour
 
             if (infoPanel != null) infoPanel.Hide();
             SetPath(null);
+
+            if (hadSelection) SelectionChanged?.Invoke(null);
             return;
         }
 
@@ -119,29 +156,7 @@ public class ColliderCheck : MonoBehaviour
 
         if (clickedSelectable != null)
         {
-            CircleCollider2D targetCircle = clickedSelectable.GetComponent<CircleCollider2D>();
-
-            selectedCollider = clickedSelectable;
-            hasSelectedWorld = true;
-
-            follow.following = true;
-            follow.uiTarget = null;
-            follow.objectTransform = clickedSelectable.transform;
-            follow.circleCollider = targetCircle;
-
-            if (targetCircle != null)
-            {
-                follow.ChangeSize(new Vector2(targetCircle.radius * 2, targetCircle.radius * 2));
-            }
-
-            if (infoPanel != null)
-            {
-                var info = clickedSelectable.GetComponent<CelestialInfo>();
-                if (info != null) infoPanel.Show(info);
-                else infoPanel.Hide();
-            }
-
-            SetPath(clickedSelectable.GetComponent<OrbitPath>());
+            SelectCollider(clickedSelectable);
         }
         else
         {
@@ -151,6 +166,8 @@ public class ColliderCheck : MonoBehaviour
 
     void ResetFollow()
     {
+        bool hadSelection = hasSelectedWorld;
+
         hasSelectedWorld = false;
         selectedCollider = null;
 
@@ -162,6 +179,8 @@ public class ColliderCheck : MonoBehaviour
 
         if (infoPanel != null) infoPanel.Hide();
         SetPath(null);
+
+        if (hadSelection) SelectionChanged?.Invoke(null);
     }
 
     void OnTriggerEnter2D(Collider2D other)

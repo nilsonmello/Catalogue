@@ -21,6 +21,8 @@ public class OrbitingMoon : MonoBehaviour
     Texture2D tex;
     Color32[] pixels;
 
+    public Color BodyColor => color;
+
     public void Init(PixelPlanet p, OrbitingMoonSettings s, System.Random rng)
     {
         planet = p;
@@ -47,9 +49,25 @@ public class OrbitingMoon : MonoBehaviour
 
         var info = gameObject.AddComponent<CelestialInfo>();
         info.Roll(rng, s.descriptions);
+        info.StatsProvider = BuildStats;
 
         path = gameObject.AddComponent<OrbitPath>();
         path.Setup(planet, settings, tiltOffset, inclination, radius, settings.pathColor);
+    }
+
+    string BuildStats()
+    {
+        if (planet == null) return "";
+
+        int planetKm = CelestialInfo.PlanetRadiusKm(planet);
+        int moonKm = Mathf.Max(10, Mathf.RoundToInt(moonRadius / (planet.resolution * 0.5f) * planetKm / 10f) * 10);
+        int orbitKm = Mathf.RoundToInt(radius * planetKm / 10f) * 10;
+
+        return string.Join("\n",
+            InfoFormat.Line("radius", InfoFormat.Km(moonKm)),
+            InfoFormat.Line("orbit", InfoFormat.Km(orbitKm)),
+            InfoFormat.Line("inclination", InfoFormat.Num(Mathf.Abs(inclination)) + "°"),
+            InfoFormat.Line("direction", speed < 0f ? "retrograde" : "prograde"));
     }
 
     void SetCollider()

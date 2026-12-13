@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,6 +7,11 @@ public class OrbitingMoonSpawner : MonoBehaviour
 {
     public OrbitingMoonSettings settings;
     public int seedOffset = 9191;
+
+    public event Action Respawned;
+
+    public int Count => moons.Count;
+    public IReadOnlyList<OrbitingMoon> Moons => moons;
 
     PixelPlanet planet;
     readonly List<OrbitingMoon> moons = new List<OrbitingMoon>();
@@ -36,25 +42,25 @@ public class OrbitingMoonSpawner : MonoBehaviour
     {
         Clear();
 
-        if (settings == null)
+        if (settings != null)
         {
-            return;
+            var rng = new System.Random(planet.MoonSeed + seedOffset);
+            int count = rng.Next(settings.count.x, settings.count.y + 1);
+
+            for (int i = 0; i < count; i++)
+            {
+                var go = new GameObject("Orbiting Moon " + i);
+                go.transform.SetParent(transform, false);
+                go.tag = "Selectable";
+                var moon = go.AddComponent<OrbitingMoon>();
+                moon.Init(planet, settings, rng);
+                moons.Add(moon);
+            }
+
+            Tick();
         }
 
-        var rng = new System.Random(planet.MoonSeed + seedOffset);
-        int count = rng.Next(settings.count.x, settings.count.y + 1);
-
-        for (int i = 0; i < count; i++)
-        {
-            var go = new GameObject("Orbiting Moon " + i);
-            go.transform.SetParent(transform, false);
-            go.tag = "Selectable";
-            var moon = go.AddComponent<OrbitingMoon>();
-            moon.Init(planet, settings, rng);
-            moons.Add(moon);
-        }
-
-        Tick();
+        Respawned?.Invoke();
     }
 
     void Tick()
