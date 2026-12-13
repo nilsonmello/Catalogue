@@ -12,7 +12,7 @@ public class OrbitingMoon : MonoBehaviour
     OrbitPath path;
 
     float phase, speed, radius;
-    Quaternion orbitRotation;
+    float tiltOffset, inclination;
 
     Color color;
     float moonRadius;
@@ -32,9 +32,8 @@ public class OrbitingMoon : MonoBehaviour
         if (s.allowRetrograde && rng.NextDouble() < 0.5) speed = -speed;
         radius = WeightedRange.Pick(s.orbitRadiusTiers, rng, FallbackOrbit);
 
-        float incl = PlanetOrbit.Range(rng, s.inclination);
-        float tilt = PlanetOrbit.Range(rng, s.orbitTilt);
-        orbitRotation = Quaternion.Euler(0, 0, planet.axialTilt + tilt) * Quaternion.Euler(incl, 0, 0);
+        inclination = PlanetOrbit.Range(rng, s.inclination);
+        tiltOffset  = PlanetOrbit.Range(rng, s.orbitTilt);
 
         color = PickColor(rng);
 
@@ -50,7 +49,7 @@ public class OrbitingMoon : MonoBehaviour
         info.Roll(rng, s.descriptions);
 
         path = gameObject.AddComponent<OrbitPath>();
-        path.Setup(planet, settings, orbitRotation, radius, settings.pathColor);
+        path.Setup(planet, settings, tiltOffset, inclination, radius, settings.pathColor);
     }
 
     void SetCollider()
@@ -75,7 +74,10 @@ public class OrbitingMoon : MonoBehaviour
     {
         if (tex == null || planet == null) return;
 
-        float a = (phase + speed * Time.time) * Mathf.Deg2Rad;
+        Quaternion orbitRotation =
+            Quaternion.Euler(0, 0, planet.axialTilt + tiltOffset) * Quaternion.Euler(inclination, 0, 0);
+
+        float a = (phase + speed * planet.OrbitTime) * Mathf.Deg2Rad;
         Vector3 dir = orbitRotation * (new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * radius);
 
         PlanetOrbit.Sort(sr, planet, dir, settings.frontSortingOffset, settings.backSortingOffset);

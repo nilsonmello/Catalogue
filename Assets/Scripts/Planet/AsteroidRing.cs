@@ -18,7 +18,7 @@ public class AsteroidRing : MonoBehaviour
     AsteroidRingSettings settings;
     SpriteRenderer backSr, frontSr;
 
-    Quaternion rotation;
+    float tiltOffset, inclination;
     float inner, outer;
     float direction = 1f;
 
@@ -39,7 +39,8 @@ public class AsteroidRing : MonoBehaviour
         settings = s;
         backSr = GetComponent<SpriteRenderer>();
 
-        rotation = Quaternion.Euler(0, 0, planet.axialTilt + tilt) * Quaternion.Euler(incl, 0, 0);
+        tiltOffset = tilt;
+        inclination = incl;
 
         inner = innerOverride > 0f ? innerOverride : WeightedRange.Pick(s.innerRadiusTiers, rng, FallbackInner);
         inner = Mathf.Max(1.1f, inner);
@@ -122,10 +123,13 @@ public class AsteroidRing : MonoBehaviour
         Array.Clear(front, 0, front.Length);
         for (int i = 0; i < zbuf.Length; i++) zbuf[i] = float.MinValue;
 
+        Quaternion rotation =
+            Quaternion.Euler(0, 0, planet.axialTilt + tiltOffset) * Quaternion.Euler(inclination, 0, 0);
+
         float half = planet.resolution * 0.5f;
         int halfI = Mathf.RoundToInt(half);
         Vector3 light = planet.lightDir.normalized;
-        float t = Time.time * direction;
+        float t = planet.OrbitTime * direction;
 
         for (int k = 0; k < asteroids.Length; k++)
         {

@@ -2,9 +2,14 @@ using System;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
+public enum PlanetPart { Terrain, Palette, Clouds, Motion, Moons }
+
 [RequireComponent(typeof(SpriteRenderer))]
 public class PixelPlanet : MonoBehaviour
 {
+    const int PartCount = 5;
+    const int SeedMax = 100000;
+
     public int resolution = 64;
     public float diameterUnits = 4f;
     public float updatesPerSecond = 15f;
@@ -14,7 +19,16 @@ public class PixelPlanet : MonoBehaviour
     public float terrainScale = 2.2f;
     public float cloudScale = 3.5f;
     [Range(0f, 1f)] public float cloudThreshold = 0.58f;
+
+    [Header("Rotation")]
     public float rotationSpeed = 20f;
+    public float targetRotationSpeed = 20f;
+    [SerializeField] private float rotationSmoothTime = 0.6f;
+
+    [Header("Orbits follow rotation")]
+    [Range(0f, 1f)] public float orbitRotationInfluence = 1f;
+    public float orbitReferenceSpeed = 20f;
+
     public float cloudSpeedMultiplier = 1.6f;
     public float axialTilt = 15f;
     public Vector3 lightDir = new Vector3(0.7f, 0.5f, 0.4f);
@@ -43,31 +57,149 @@ public class PixelPlanet : MonoBehaviour
     public event Action Rendered;
 
     public float Angle => angle;
+    public float OrbitTime => orbitTime;
     public bool IsGenerated => tex != null;
+
+    readonly int[] seeds = new int[PartCount];
+    readonly bool[] locked = new bool[PartCount];
+
+    public int TerrainSeed => seeds[(int)PlanetPart.Terrain];
+    public int PaletteSeed => seeds[(int)PlanetPart.Palette];
+    public int CloudSeed   => seeds[(int)PlanetPart.Clouds];
+    public int MoonSeed    => seeds[(int)PlanetPart.Moons];
+
+    public int IdentitySeed => unchecked(TerrainSeed * 100003 + PaletteSeed);
+
+    public string WorldCode => string.Join("-", seeds);
 
     Texture2D tex;
     Color32[] pixels;
-    float angle, timer;
+    float angle, timer, orbitTime, rotationVelocity;
     Vector3 offset;
 
     void Start()
     {
         if (tex != null) return;
-        if (randomizeOnStart) seed = Random.Range(0, 100000);
-        Generate(seed);
+
+        if (randomizeOnStart) GenerateSystem();
+        else ApplySingleSeed(seed);
     }
 
-    public void Generate(int newSeed)
+    void OnDestroy()
     {
-        seed = newSeed;
-        var rng = new System.Random(seed);
-        offset = new Vector3((float)rng.NextDouble(), (float)rng.NextDouble(), (float)rng.NextDouble()) * 1000f;
+        if (tex != null) Destroy(tex);
+    }
 
-        if (palette == null || palette.Length == 0)
-            palette = new Color[] {
-                new Color32(43,29,38,255), new Color32(92,58,60,255), new Color32(150,96,72,255),
-                new Color32(201,143,96,255), new Color32(232,196,140,255)
-            };
+    void Update()
+    {
+        rotationSpeed = Mathf.SmoothDamp(rotationSpeed, targetRotationSpeed, ref rotationVelocity, rotationSmoothTime);
+        angle += rotationSpeed * Time.deltaTime;
+
+        float follow = Mathf.Abs(rotationSpeed) / Mathf.Max(0.01f, orbitReferenceSpeed);
+        orbitTime += Time.deltaTime * Mathf.Lerp(1f, follow, orbitRotationInfluence);
+
+        timer += Time.deltaTime;
+        if (timer >= 1f / updatesPerSecond) { timer = 0; Render(); }
+    }
+
+    public bool IsLocked(PlanetPart part) => locked[(int)part];
+    public void SetLocked(PlanetPart part, bool value) => locked[(int)part] = value;
+
+    public void GenerateSystem()
+    {
+        bool first = tex == null;
+        var dirty = new bool[PartCount];
+
+        for (int i = 0; i < PartCount; i++)
+        {
+            dirty[i] = first || !locked[i];
+            if (dirty[i]) seeds[i] = Random.Range(0, SeedMax);
+        }
+
+        Rebuild(dirty);
+    }
+
+    public void RerollPart(PlanetPart part)
+    {
+        var dirty = new bool[PartCount];
+        dirty[(int)part] = true;
+        seeds[(int)part] = Random.Range(0, SeedMax);
+
+        Rebuild(dirty);
+    }
+
+    public bool TryApplyCode(string code)
+    {
+        if (string.IsNullOrEmpty(code)) return false;
+
+        const long Mod = 2147483647;
+
+        var runs = new int[PartCount];
+        int runCount = 0;
+        long current = 0;
+        bool inRun = false;
+
+        for (int i = 0; i <= code.Length; i++)
+        {
+            char c = i < code.Length ? code[i] : ' ';
+
+            if (c >= '0' && c <= '9')
+            {
+                current = (current * 10 + (c - '0')) % Mod;
+                inRun = true;
+            }
+            else if (inRun)
+            {
+                if (runCount >= PartCount) return false;
+                runs[runCount++] = (int)current;
+                current = 0;
+                inRun = false;
+            }
+        }
+
+        if (runCount == 1)
+        {
+            ApplySingleSeed(runs[0]);
+            return true;
+        }
+
+        if (runCount != PartCount) return false;
+
+        for (int i = 0; i < PartCount; i++)
+            seeds[i] = runs[i] % SeedMax;
+
+        Rebuild(AllDirty());
+        return true;
+    }
+
+    public void Generate(int newSeed) => ApplySingleSeed(newSeed);
+
+    public void RefreshSatellites() => Generated?.Invoke();
+
+    static bool[] AllDirty()
+    {
+        var d = new bool[PartCount];
+        for (int i = 0; i < PartCount; i++) d[i] = true;
+        return d;
+    }
+
+    void ApplySingleSeed(int s)
+    {
+        var rng = new System.Random(s);
+        for (int i = 0; i < PartCount; i++) seeds[i] = rng.Next(SeedMax);
+        Rebuild(AllDirty());
+    }
+
+    void Rebuild(bool[] dirty)
+    {
+        if (tex == null) dirty = AllDirty();
+
+        if (dirty[(int)PlanetPart.Terrain]) RollTerrain();
+        if (dirty[(int)PlanetPart.Palette]) RollPalette();
+        if (dirty[(int)PlanetPart.Clouds])  RollClouds();
+        if (dirty[(int)PlanetPart.Motion])  RollMotion();
+
+        seed = TerrainSeed;
 
         if (autoShadowColor)
             shadowColor = MakeShadowColor(palette[0]);
@@ -86,40 +218,46 @@ public class PixelPlanet : MonoBehaviour
         Generated?.Invoke();
     }
 
-    void OnDestroy()
+    void RollTerrain()
     {
-        if (tex != null) Destroy(tex);
+        var rng = new System.Random(seeds[(int)PlanetPart.Terrain]);
+        terrainScale = PlanetOrbit.Range(rng, terrainScaleRange);
+        offset = new Vector3((float)rng.NextDouble(), (float)rng.NextDouble(), (float)rng.NextDouble()) * 1000f;
     }
 
-    void Update()
+    void RollPalette()
     {
-        angle += rotationSpeed * Time.deltaTime;
-        timer += Time.deltaTime;
-        if (timer >= 1f / updatesPerSecond) { timer = 0; Render(); }
+        var rng = new System.Random(seeds[(int)PlanetPart.Palette]);
+        palette = RandomPalette(rng, rng.Next(paletteSizeRange.x, paletteSizeRange.y));
+        cloudColor = rng.NextDouble() < 0.8 ? Color.white : Color.HSVToRGB((float)rng.NextDouble(), 0.15f, 1f);
     }
 
-    public void GenerateSystem()
+    void RollClouds()
     {
-        terrainScale   = Random.Range(terrainScaleRange.x, terrainScaleRange.y);
-        cloudThreshold = Random.Range(cloudThresholdRange.x, cloudThresholdRange.y);
-        rotationSpeed  = Random.Range(rotationSpeedRange.x, rotationSpeedRange.y) * (Random.value < 0.5f ? 1f : -1f);
-        axialTilt      = Random.Range(tiltRange.x, tiltRange.y);
-        cloudSpeedMultiplier = Random.Range(1.2f, 2f);
-
-        lightDir = new Vector3(Random.Range(-0.8f, 0.8f), Random.Range(0.1f, 0.8f), Random.Range(0.25f, 0.6f));
-
-        palette = RandomPalette(Random.Range(paletteSizeRange.x, paletteSizeRange.y));
-        cloudColor = Random.value < 0.8f ? Color.white : Color.HSVToRGB(Random.value, 0.15f, 1f);
-
-        angle = 0f;
-        Generate(Random.Range(0, 100000));
+        var rng = new System.Random(seeds[(int)PlanetPart.Clouds]);
+        cloudThreshold = PlanetOrbit.Range(rng, cloudThresholdRange);
+        cloudSpeedMultiplier = PlanetOrbit.Range(rng, 1.2f, 2f);
     }
 
-    static Color[] RandomPalette(int size, float satScale = 1f)
+    void RollMotion()
     {
-        float hue = Random.value;
-        float hueShift = Random.Range(0.02f, 0.1f) * (Random.value < 0.5f ? 1f : -1f);
-        float sat = Random.Range(0.35f, 0.85f) * satScale;
+        var rng = new System.Random(seeds[(int)PlanetPart.Motion]);
+        rotationSpeed = PlanetOrbit.Range(rng, rotationSpeedRange) * (rng.NextDouble() < 0.5 ? 1f : -1f);
+        targetRotationSpeed = rotationSpeed;
+        rotationVelocity = 0f;
+
+        axialTilt = PlanetOrbit.Range(rng, tiltRange);
+        lightDir = new Vector3(
+            PlanetOrbit.Range(rng, -0.8f, 0.8f),
+            PlanetOrbit.Range(rng, 0.1f, 0.8f),
+            PlanetOrbit.Range(rng, 0.25f, 0.6f));
+    }
+
+    static Color[] RandomPalette(System.Random rng, int size, float satScale = 1f)
+    {
+        float hue = (float)rng.NextDouble();
+        float hueShift = PlanetOrbit.Range(rng, 0.02f, 0.1f) * (rng.NextDouble() < 0.5 ? 1f : -1f);
+        float sat = PlanetOrbit.Range(rng, 0.35f, 0.85f) * satScale;
 
         var p = new Color[size];
         for (int i = 0; i < size; i++)

@@ -41,7 +41,7 @@ public class OrbitingCloudSpawner : MonoBehaviour
             return;
         }
 
-        var rng = new System.Random(planet.seed + seedOffset);
+        var rng = new System.Random(planet.CloudSeed + seedOffset);
         int count = rng.Next(settings.count.x, settings.count.y + 1);
 
         for (int i = 0; i < count; i++)

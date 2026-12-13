@@ -33,7 +33,7 @@ public class CelestialInfo : MonoBehaviour
 
     void RollFromPlanet()
     {
-        Roll(new System.Random(planet.seed + 4242));
+        Roll(new System.Random(planet.IdentitySeed + 4242));
     }
 
     public void Roll(System.Random rng, string[] pool = null)

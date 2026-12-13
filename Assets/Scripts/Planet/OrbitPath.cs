@@ -4,21 +4,21 @@ public class OrbitPath : MonoBehaviour
 {
     PixelPlanet planet;
     OrbitingMoonSettings settings;
-    Quaternion orbitRotation;
-    float radius;
+    float tiltOffset, inclination, radius;
     int dotSize;
 
     GameObject container;
     SpriteRenderer[] dots;
-    Vector3[] dirs;
+    Vector3[] baseDirs;
     Texture2D tex;
     bool visible;
 
-    public void Setup(PixelPlanet p, OrbitingMoonSettings s, Quaternion rot, float r, Color color)
+    public void Setup(PixelPlanet p, OrbitingMoonSettings s, float tilt, float incl, float r, Color color)
     {
         planet = p;
         settings = s;
-        orbitRotation = rot;
+        tiltOffset = tilt;
+        inclination = incl;
         radius = r;
         dotSize = Mathf.Max(1, s.pathDotSize);
 
@@ -30,12 +30,12 @@ public class OrbitPath : MonoBehaviour
         container.transform.SetParent(p.transform, false);
 
         dots = new SpriteRenderer[count];
-        dirs = new Vector3[count];
+        baseDirs = new Vector3[count];
 
         for (int i = 0; i < count; i++)
         {
             float a = i / (float)count * Mathf.PI * 2f;
-            dirs[i] = orbitRotation * (new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * radius);
+            baseDirs[i] = new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * radius;
 
             var go = new GameObject("Dot " + i);
             go.transform.SetParent(container.transform, false);
@@ -75,10 +75,14 @@ public class OrbitPath : MonoBehaviour
     {
         if (!visible) return;
 
+        Quaternion rot =
+            Quaternion.Euler(0, 0, planet.axialTilt + tiltOffset) * Quaternion.Euler(inclination, 0, 0);
+
         for (int i = 0; i < dots.Length; i++)
         {
-            PlanetOrbit.Sort(dots[i], planet, dirs[i], settings.frontSortingOffset, settings.backSortingOffset);
-            PlanetOrbit.Place(dots[i].transform, planet, dirs[i], dotSize, dotSize, out _, out _);
+            Vector3 dir = rot * baseDirs[i];
+            PlanetOrbit.Sort(dots[i], planet, dir, settings.frontSortingOffset, settings.backSortingOffset);
+            PlanetOrbit.Place(dots[i].transform, planet, dir, dotSize, dotSize, out _, out _);
         }
     }
 
