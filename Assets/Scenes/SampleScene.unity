@@ -812,7 +812,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 34.69, y: 30.79}
+  m_SizeDelta: {x: 40.11, y: 40.87}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &51130181
 MonoBehaviour:
@@ -834,7 +834,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2248273014285675650, guid: 253d2cab714fbce40811c87f95fd5db6, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2d073fa9fb84ea846a453afdf46b5bdc, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -977,7 +977,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -545, y: -155}
+  m_AnchoredPosition: {x: -825, y: 236}
   m_SizeDelta: {x: 246.09, y: 81.32}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &68302953
@@ -998,7 +998,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 4
-  m_Spacing: 48.03
+  m_Spacing: -12.4
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 0
@@ -1728,7 +1728,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 65.05, y: 34.9}
+  m_SizeDelta: {x: 39.01, y: 37.45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &199657300
 MonoBehaviour:
@@ -1750,7 +1750,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2696506250795634678, guid: 253d2cab714fbce40811c87f95fd5db6, type: 3}
+  m_Sprite: {fileID: -2248273014285675650, guid: 253d2cab714fbce40811c87f95fd5db6, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1778,6 +1778,7 @@ GameObject:
   m_Component:
   - component: {fileID: 245666400}
   - component: {fileID: 245666401}
+  - component: {fileID: 245666402}
   m_Layer: 5
   m_Name: SliderCloudContainer
   m_TagString: Untagged
@@ -1804,7 +1805,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 233.56, y: 100}
+  m_SizeDelta: {x: 207.54, y: 33.77}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &245666401
 MonoBehaviour:
@@ -1832,6 +1833,19 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &245666402
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 245666399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc3af77df31a74f41b475a513f5cf796, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectableUI
+  padding: {x: 0.08, y: 0.08}
 --- !u!1 &291601874
 GameObject:
   m_ObjectHideFlags: 0
@@ -1962,7 +1976,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SlideToggle
   button: {fileID: 379216515}
   target: {fileID: 1750349138}
-  offset: {x: 400, y: 0}
+  offset: {x: 500, y: 0}
   duration: 0.35
   curve:
     serializedVersion: 2
@@ -2325,7 +2339,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -850.8, y: 90}
+  m_AnchoredPosition: {x: -831, y: 65}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &469402770
@@ -2395,8 +2409,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Enter text...
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 5a33567a2e067ce45804d446180ed2d4, type: 2}
+  m_sharedMaterial: {fileID: -4689503718766768088, guid: 5a33567a2e067ce45804d446180ed2d4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3309,8 +3323,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "\u200B"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 5a33567a2e067ce45804d446180ed2d4, type: 2}
+  m_sharedMaterial: {fileID: -4689503718766768088, guid: 5a33567a2e067ce45804d446180ed2d4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3334,15 +3348,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
+  m_fontSize: 36.4
   m_fontSizeBase: 14
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -3588,7 +3602,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &812688739
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3609,17 +3623,17 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Copied
+  m_text: Copied!
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 5a33567a2e067ce45804d446180ed2d4, type: 2}
+  m_sharedMaterial: {fileID: -4689503718766768088, guid: 5a33567a2e067ce45804d446180ed2d4, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4289957787
+  m_fontColor: {r: 0.60784316, g: 0.56078434, b: 0.7019608, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -3705,8 +3719,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -710.6, y: 245}
-  m_SizeDelta: {x: 124.58, y: 50}
+  m_AnchoredPosition: {x: -710.2, y: 390.89}
+  m_SizeDelta: {x: 136.91, y: 36.02}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &814284624
 GameObject:
@@ -4084,7 +4098,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -847.7, y: 93.6}
+  m_AnchoredPosition: {x: -810, y: 68.6}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &931219849
@@ -5554,7 +5568,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -587.1, y: 87.899994}
+  m_AnchoredPosition: {x: -608.4, y: 62.1}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1411482015
@@ -5574,8 +5588,8 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 0
-  m_Spacing: -49.22
+  m_ChildAlignment: 4
+  m_Spacing: 36.61
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 0
@@ -5808,6 +5822,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1477590054}
   - component: {fileID: 1477590055}
+  - component: {fileID: 1477590056}
   m_Layer: 5
   m_Name: SliderRotContainer
   m_TagString: Untagged
@@ -5834,7 +5849,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 249.8, y: 100}
+  m_SizeDelta: {x: 207.54, y: 29.18}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1477590055
 MonoBehaviour:
@@ -5853,8 +5868,8 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 4
-  m_Spacing: -20.04
+  m_ChildAlignment: 5
+  m_Spacing: 2.01
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 0
@@ -5862,6 +5877,19 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1477590056
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1477590053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc3af77df31a74f41b475a513f5cf796, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectableUI
+  padding: {x: 0.08, y: 0.08}
 --- !u!1 &1479836361
 GameObject:
   m_ObjectHideFlags: 0
@@ -6185,8 +6213,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1579722394}
   - component: {fileID: 1579722395}
+  - component: {fileID: 1579722396}
   m_Layer: 5
-  m_Name: SliderCloudContainer (1)
+  m_Name: SliderTiltContainer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6211,7 +6240,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 330.95, y: 100}
+  m_SizeDelta: {x: 207.54, y: 37.14}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1579722395
 MonoBehaviour:
@@ -6230,8 +6259,8 @@ MonoBehaviour:
     m_Right: 0
     m_Top: 0
     m_Bottom: 0
-  m_ChildAlignment: 3
-  m_Spacing: 10
+  m_ChildAlignment: 5
+  m_Spacing: 5.3
   m_ChildForceExpandWidth: 0
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 0
@@ -6239,6 +6268,19 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &1579722396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1579722393}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc3af77df31a74f41b475a513f5cf796, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SelectableUI
+  padding: {x: 0.08, y: 0.08}
 --- !u!1 &1583960427
 GameObject:
   m_ObjectHideFlags: 0
@@ -6273,7 +6315,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 253.2, y: -248}
+  m_AnchoredPosition: {x: 203.4, y: -273}
   m_SizeDelta: {x: 229.3183, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1583960429
@@ -6305,8 +6347,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4289957787
+  m_fontColor: {r: 0.60784316, g: 0.56078434, b: 0.7019608, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6410,7 +6452,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 109.8, y: -41}
+  m_AnchoredPosition: {x: -34.8, y: -41}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1592921611
@@ -6433,7 +6475,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Seed
+  m_text: 'Seed:'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5a33567a2e067ce45804d446180ed2d4, type: 2}
   m_sharedMaterial: {fileID: -4689503718766768088, guid: 5a33567a2e067ce45804d446180ed2d4, type: 2}
@@ -6442,8 +6484,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4289957787
+  m_fontColor: {r: 0.60784316, g: 0.56078434, b: 0.7019608, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -6925,7 +6967,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -38.6, y: -248}
+  m_AnchoredPosition: {x: -38.6, y: -273}
   m_SizeDelta: {x: 200, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1746111256
@@ -6957,8 +6999,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+    rgba: 4289957787
+  m_fontColor: {r: 0.60784316, g: 0.56078434, b: 0.7019608, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -7069,7 +7111,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -400, y: 59}
+  m_AnchoredPosition: {x: -500, y: 59}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1759710243
@@ -7306,7 +7348,6 @@ GameObject:
   - component: {fileID: 1788478392}
   - component: {fileID: 1788478393}
   - component: {fileID: 1788478394}
-  - component: {fileID: 1788478395}
   m_Layer: 5
   m_Name: SliderTilt
   m_TagString: Untagged
@@ -7400,19 +7441,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
   text: How far the planet leans
---- !u!114 &1788478395
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1788478391}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc3af77df31a74f41b475a513f5cf796, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SelectableUI
-  padding: {x: 0.08, y: 0.08}
 --- !u!1 &1894668817
 GameObject:
   m_ObjectHideFlags: 0
@@ -8284,8 +8312,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10911, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 3997971038976187057, guid: 9017d7110df0fc64b8e7410aab2204e5, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -8801,7 +8829,6 @@ GameObject:
   - component: {fileID: 2088176057}
   - component: {fileID: 2088176056}
   - component: {fileID: 2088176058}
-  - component: {fileID: 2088176059}
   m_Layer: 5
   m_Name: SliderClouds
   m_TagString: Untagged
@@ -8895,19 +8922,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TooltipTrigger
   text: More or fewer clouds
---- !u!114 &2088176059
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2088176055}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cc3af77df31a74f41b475a513f5cf796, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SelectableUI
-  padding: {x: 0.08, y: 0.08}
 --- !u!1 &2094971492
 GameObject:
   m_ObjectHideFlags: 0
