@@ -24,6 +24,10 @@ public class ColliderCheck : MonoBehaviour
     private Collider2D selectedCollider;
     private bool hasSelectedWorld;
 
+    private ISelectionTarget pressedUI;
+    private ISelectionTarget pendingRelease;
+    private ISelectionTarget queuedHover;
+
     private readonly List<Collider2D> hovered = new List<Collider2D>();
 
     void Awake()
@@ -50,12 +54,39 @@ public class ColliderCheck : MonoBehaviour
 
         if (Input.GetMouseButtonDown(0))
         {
+            pressedUI = hoveredUI;
             CheckClick();
         }
+
+        if (pressedUI != null && !Input.GetMouseButton(0))
+        {
+            EndPress();
+        }
+    }
+
+    void EndPress()
+    {
+        pressedUI = null;
+
+        var released = pendingRelease;
+        var entered = queuedHover;
+        pendingRelease = null;
+        queuedHover = null;
+
+        if (released != null) ReleaseUI(released, false);
+        if (entered != null) HoverUI(entered);
     }
 
     public void HoverUI(ISelectionTarget target)
     {
+        if (pressedUI != null && target != pressedUI)
+        {
+            queuedHover = target;
+            return;
+        }
+
+        if (target == pendingRelease) pendingRelease = null;
+
         hoveredUI = target;
 
         if (follow.following) return;
@@ -68,6 +99,27 @@ public class ColliderCheck : MonoBehaviour
 
     public void ReleaseUI(ISelectionTarget target, bool force)
     {
+        if (force)
+        {
+            if (pressedUI == target) pressedUI = null;
+            if (pendingRelease == target) pendingRelease = null;
+            if (queuedHover == target) queuedHover = null;
+        }
+        else
+        {
+            if (queuedHover == target)
+            {
+                queuedHover = null;
+                return;
+            }
+
+            if (pressedUI != null && pressedUI == target)
+            {
+                pendingRelease = target;
+                return;
+            }
+        }
+
         if (hoveredUI == target) hoveredUI = null;
 
         if (follow.uiTarget == target && (force || !follow.following))

@@ -9,6 +9,9 @@ public class InfoPanel : MonoBehaviour
     [SerializeField] private GameObject root;
     [SerializeField] private float refreshInterval = 0.25f;
 
+    [SerializeField] private string nameLabel = "Name";
+    [SerializeField] private string descriptionLabel = "Description";
+
     CelestialInfo current;
     float timer;
 
@@ -51,9 +54,14 @@ public class InfoPanel : MonoBehaviour
 
     void Fill(CelestialInfo info)
     {
-        SetIfChanged(nameText, info.DisplayName);
-        SetIfChanged(descText, info.Description);
+        SetIfChanged(nameText, Labeled(nameLabel, info.DisplayName));
+        SetIfChanged(descText, Labeled(descriptionLabel, info.Description));
         SetIfChanged(statsText, info.GetStatsText());
+    }
+
+    static string Labeled(string label, string value)
+    {
+        return string.IsNullOrEmpty(value) ? "" : InfoFormat.Line(label, value);
     }
 
     static void SetIfChanged(TMP_Text label, string value)
