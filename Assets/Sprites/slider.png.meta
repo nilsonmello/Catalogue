@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: 8b509cd037d77544eacb82174ea811f1
+guid: ce964e106f1a29949a849f52628831e0
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8871750365745515610
-    second: button2_0
+      213: 6259983639586318526
+    second: slider_0
+  - first:
+      213: -4749140598178888764
+    second: slider_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,23 +103,45 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: button2_0
+      name: slider_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 3
         y: 0
-        width: 12
-        height: 17
+        width: 8
+        height: 8
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a5c043ef3f9ce1b70800000000000000
-      internalID: 8871750365745515610
+      spriteID: eb8ac4114fdefd650800000000000000
+      internalID: 6259983639586318526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: slider_1
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 2
+        width: 60
+        height: 4
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c34929b9c9a71eb0800000000000000
+      internalID: -4749140598178888764
       vertices: []
       indices: 
       edges: []
@@ -125,7 +150,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 45f4e65fb147a7d4bb38d3bd7c6bf6d1
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +160,8 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      button2_0: 8871750365745515610
+      slider_0: 6259983639586318526
+      slider_1: -4749140598178888764
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
