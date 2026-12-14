@@ -1,13 +1,20 @@
 using UnityEngine;
 using System.Collections;
+using UnityEngine.UI;
 
 public class ScreenshotButton : MonoBehaviour
 {
     public CanvasGroup uiCanvasGroup;
     public SpriteRenderer[] sprites;
 
-    [SerializeField] private bool hideUI;
+    [SerializeField] private Toggle toggleUI;
+    public bool hideUI;
     [SerializeField] private int superSize = 4;
+
+    void Update()
+    {
+        hideUI = toggleUI.isOn;      
+    }
 
     public void TakeScreenshot()
     {

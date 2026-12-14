@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SmoothFollow : MonoBehaviour
@@ -11,10 +12,16 @@ public class SmoothFollow : MonoBehaviour
 
     public ISelectionTarget uiTarget;
 
+    [SerializeField] private bool lockRotation = true;
+    [SerializeField] private float fixedAngle = 0f;
+
     private SpriteRenderer renderer;
     public float followSpeed = 0.01f;
 
     public bool following = false;
+
+    private readonly Dictionary<ISelectionTarget, Vector2> restSizes =
+        new Dictionary<ISelectionTarget, Vector2>();
 
     void Awake()
     {
@@ -26,6 +33,12 @@ public class SmoothFollow : MonoBehaviour
         FollowObject();
     }
 
+    void LateUpdate()
+    {
+        if (lockRotation)
+            transform.rotation = Quaternion.Euler(0f, 0f, fixedAngle);
+    }
+
     private void FollowObject()
     {
         float distance = Vector3.Distance(transform.position, targetTransform.position);
@@ -34,7 +47,7 @@ public class SmoothFollow : MonoBehaviour
 
         if (uiTarget != null)
         {
-            desiredSize = uiTarget.WorldSize;
+            desiredSize = GetRestSize(uiTarget);
 
             if (following || distance <= distLimit)
                 destination = uiTarget.WorldCenter;
@@ -55,11 +68,37 @@ public class SmoothFollow : MonoBehaviour
         }
 
         transform.position = Vector2.Lerp(transform.position, destination, followSpeed);
-        renderer.size = Vector2.Lerp(renderer.size, desiredSize, 0.1f);
+        renderer.size = Vector2.Lerp(renderer.size, Abs(desiredSize), 0.1f);
+    }
+
+    private Vector2 GetRestSize(ISelectionTarget target)
+    {
+        if (!restSizes.TryGetValue(target, out Vector2 size))
+        {
+            size = Abs(target.WorldSize);
+            restSizes[target] = size;
+        }
+        return size;
+    }
+
+    public void RefreshTargetSize(ISelectionTarget target)
+    {
+        if (target != null)
+            restSizes[target] = Abs(target.WorldSize);
+    }
+
+    public void ClearSizeCache()
+    {
+        restSizes.Clear();
+    }
+
+    private static Vector2 Abs(Vector2 v)
+    {
+        return new Vector2(Mathf.Abs(v.x), Mathf.Abs(v.y));
     }
 
     public void ChangeSize(Vector2 bounds)
     {
-        desiredSize = bounds;
+        desiredSize = Abs(bounds);
     }
 }
