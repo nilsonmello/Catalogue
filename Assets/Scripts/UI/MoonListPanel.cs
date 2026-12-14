@@ -42,6 +42,7 @@ public class MoonListPanel : MonoBehaviour
 
             var item = Instantiate(itemPrefab, content);
             item.Setup(info.DisplayName, moon.BodyColor, col, () => selector.SelectCollider(col));
+            TooltipTrigger.Attach(item.gameObject, "click to follow this moon");
             items.Add(item);
         }
 

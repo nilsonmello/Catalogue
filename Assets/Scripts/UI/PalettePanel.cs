@@ -63,6 +63,8 @@ public class PalettePanel : MonoBehaviour
 
         string hex = "#" + ColorUtility.ToHtmlStringRGB(color);
         btn.onClick.AddListener(() => CopyHex(hex));
+
+        TooltipTrigger.Attach(go, "click to copy " + hex);
     }
 
     void CopyHex(string hex)
