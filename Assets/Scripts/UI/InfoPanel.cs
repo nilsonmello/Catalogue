@@ -12,17 +12,36 @@ public class InfoPanel : MonoBehaviour
     [SerializeField] private string nameLabel = "Name";
     [SerializeField] private string descriptionLabel = "Description";
 
+    [Header("Padrão")]
+    [SerializeField] private bool alwaysShowDefault = true;
+    [SerializeField] private CelestialInfo defaultInfo;
+
     CelestialInfo current;
     float timer;
 
+    bool UseDefault => alwaysShowDefault && defaultInfo != null;
+
     void Awake()
+    {
+        if (alwaysShowDefault && defaultInfo == null)
+        {
+            var planet = FindFirstObjectByType<PixelPlanet>();
+            if (planet != null) defaultInfo = planet.GetComponent<CelestialInfo>();
+        }
+    }
+
+    void Start()
     {
         Hide();
     }
 
     void Update()
     {
-        if (current == null) return;
+        if (current == null)
+        {
+            if (UseDefault) Show(defaultInfo);
+            return;
+        }
 
         timer += Time.unscaledDeltaTime;
         if (timer < refreshInterval) return;
@@ -41,6 +60,12 @@ public class InfoPanel : MonoBehaviour
 
     public void Hide()
     {
+        if (UseDefault)
+        {
+            if (current != defaultInfo || !root.activeSelf) Show(defaultInfo);
+            return;
+        }
+
         current = null;
         root.SetActive(false);
     }
