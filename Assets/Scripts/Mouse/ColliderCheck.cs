@@ -227,7 +227,7 @@ public class ColliderCheck : MonoBehaviour
         follow.uiTarget = null;
         follow.objectTransform = null;
         follow.circleCollider = null;
-        follow.ChangeSize(new Vector2(0.4f, 0.4f));
+        follow.ShowIdleSize();
 
         if (infoPanel != null) infoPanel.Hide();
         SetPath(null);

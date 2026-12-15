@@ -53,7 +53,7 @@ public class SelectableUI : MonoBehaviour, ISelectionTarget, IPointerEnterHandle
         cachedCenter = (corners[0] + corners[2]) * 0.5f;
         cachedSize = new Vector2(
             Mathf.Abs(corners[2].x - corners[0].x),
-            Mathf.Abs(corners[2].y - corners[0].y)) + padding * 2f;
+            Mathf.Abs(corners[2].y - corners[0].y)) + padding * 2f * ZoomScale.Value;
     }
 
     public void OnPointerEnter(PointerEventData eventData)

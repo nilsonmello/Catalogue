@@ -6,8 +6,7 @@ public class AsteroidRing : MonoBehaviour
 {
     struct Asteroid
     {
-        public float phase, speed, radius, y, size, seed;
-        public Color color;
+        public float phase, speed, radius, y, size, seed, shade;
     }
 
     static readonly Vector2 FallbackInner = new Vector2(1.4f, 2.2f);
@@ -23,6 +22,7 @@ public class AsteroidRing : MonoBehaviour
     float direction = 1f;
 
     Asteroid[] asteroids;
+    Color baseColor, generatedColor;
 
     int size;
     int gridX, gridY;
@@ -32,6 +32,11 @@ public class AsteroidRing : MonoBehaviour
     float[] zbuf;
 
     public float OuterRadius => outer;
+    public Color BaseColor => baseColor;
+
+    public void SetBaseColor(Color c) => baseColor = new Color(c.r, c.g, c.b, 1f);
+
+    public void ResetBaseColor() => baseColor = generatedColor;
 
     public void Init(PixelPlanet p, AsteroidRingSettings s, System.Random rng, float incl, float tilt, float innerOverride)
     {
@@ -79,7 +84,10 @@ public class AsteroidRing : MonoBehaviour
 
         float baseSpeed = PlanetOrbit.Range(rng, settings.speed);
         float thickness = PlanetOrbit.Range(rng, settings.thickness);
-        Color baseColor = PickBaseColor(rng);
+
+        Color picked = PickBaseColor(rng);
+        generatedColor = new Color(picked.r, picked.g, picked.b, 1f);
+        baseColor = generatedColor;
 
         asteroids = new Asteroid[count];
         for (int k = 0; k < count; k++)
@@ -99,7 +107,7 @@ public class AsteroidRing : MonoBehaviour
                 y      = PlanetOrbit.Range(rng, -1f, 1f) * thickness,
                 size   = Mathf.Max(0.5f, WeightedRange.Pick(settings.radiusPixelsTiers, rng, FallbackSize)),
                 seed   = PlanetOrbit.Range(rng, 0f, 1000f),
-                color  = new Color(Mathf.Clamp01(baseColor.r * f), Mathf.Clamp01(baseColor.g * f), Mathf.Clamp01(baseColor.b * f), 1f)
+                shade  = f
             };
         }
     }
@@ -157,6 +165,12 @@ public class AsteroidRing : MonoBehaviour
 
         Color32[] layer = dir.z >= 0f ? front : back;
 
+        Color tint = new Color(
+            Mathf.Clamp01(baseColor.r * ast.shade),
+            Mathf.Clamp01(baseColor.g * ast.shade),
+            Mathf.Clamp01(baseColor.b * ast.shade),
+            1f);
+
         float shadowL = 1f;
         if (settings.planetShadow)
         {
@@ -193,7 +207,7 @@ public class AsteroidRing : MonoBehaviour
             float l = PlanetOrbit.WrapLight(n, light, planet.lightWrap) * shadowL;
             float dark = PlanetOrbit.Darkness(planet, l, gl + i, gb + j);
 
-            layer[idx] = Color.Lerp(ast.color, planet.shadowColor, dark * planet.shadowStrength);
+            layer[idx] = Color.Lerp(tint, planet.shadowColor, dark * planet.shadowStrength);
             zbuf[idx] = dir.z;
         }
     }

@@ -47,6 +47,7 @@ public class CameraController : MonoBehaviour
         MinSize = DefaultSize * zoomInLimit;
         MaxSize = DefaultSize * zoomOutLimit;
         targetSize = DefaultSize;
+        ZoomScale.Register(cam, DefaultSize);
     }
 
     void LateUpdate()

@@ -15,10 +15,16 @@ public class SmoothFollow : MonoBehaviour
     [SerializeField] private bool lockRotation = true;
     [SerializeField] private float fixedAngle = 0f;
 
+    [SerializeField] private bool keepScreenSize = true;
+    [SerializeField] private Vector2 idleSize = new Vector2(0.4f, 0.4f);
+
     private SpriteRenderer renderer;
     public float followSpeed = 0.01f;
 
     public bool following = false;
+
+    private Vector3 baseScale;
+    private bool idleMode = true;
 
     private readonly Dictionary<ISelectionTarget, Vector2> restSizes =
         new Dictionary<ISelectionTarget, Vector2>();
@@ -26,6 +32,8 @@ public class SmoothFollow : MonoBehaviour
     void Awake()
     {
         renderer = GetComponent<SpriteRenderer>();
+        baseScale = transform.localScale;
+        desiredSize = idleSize;
     }
 
     void Update()
@@ -37,6 +45,9 @@ public class SmoothFollow : MonoBehaviour
     {
         if (lockRotation)
             transform.rotation = Quaternion.Euler(0f, 0f, fixedAngle);
+
+        if (keepScreenSize)
+            transform.localScale = baseScale * ZoomScale.Value;
     }
 
     private void FollowObject()
@@ -47,6 +58,7 @@ public class SmoothFollow : MonoBehaviour
 
         if (uiTarget != null)
         {
+            idleMode = false;
             desiredSize = GetRestSize(uiTarget);
 
             if (following || distance <= distLimit)
@@ -68,23 +80,32 @@ public class SmoothFollow : MonoBehaviour
         }
 
         transform.position = Vector2.Lerp(transform.position, destination, followSpeed);
-        renderer.size = Vector2.Lerp(renderer.size, Abs(desiredSize), 0.1f);
+
+        Vector2 world = Abs(desiredSize);
+        if (idleMode && keepScreenSize) world *= ZoomScale.Value;
+
+        Vector3 scale = transform.lossyScale;
+        Vector2 local = new Vector2(
+            world.x / Mathf.Max(0.0001f, Mathf.Abs(scale.x)),
+            world.y / Mathf.Max(0.0001f, Mathf.Abs(scale.y)));
+
+        renderer.size = Vector2.Lerp(renderer.size, local, 0.1f);
     }
 
     private Vector2 GetRestSize(ISelectionTarget target)
     {
-        if (!restSizes.TryGetValue(target, out Vector2 size))
+        if (!restSizes.TryGetValue(target, out Vector2 stored))
         {
-            size = Abs(target.WorldSize);
-            restSizes[target] = size;
+            stored = Abs(target.WorldSize) / ZoomScale.Value;
+            restSizes[target] = stored;
         }
-        return size;
+        return stored * ZoomScale.Value;
     }
 
     public void RefreshTargetSize(ISelectionTarget target)
     {
         if (target != null)
-            restSizes[target] = Abs(target.WorldSize);
+            restSizes[target] = Abs(target.WorldSize) / ZoomScale.Value;
     }
 
     public void ClearSizeCache()
@@ -99,6 +120,13 @@ public class SmoothFollow : MonoBehaviour
 
     public void ChangeSize(Vector2 bounds)
     {
+        idleMode = false;
         desiredSize = Abs(bounds);
+    }
+
+    public void ShowIdleSize()
+    {
+        idleMode = true;
+        desiredSize = idleSize;
     }
 }

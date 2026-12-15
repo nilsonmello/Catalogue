@@ -20,12 +20,10 @@ public class PixelPlanet : MonoBehaviour
     public float cloudScale = 3.5f;
     [Range(0f, 1f)] public float cloudThreshold = 0.58f;
 
-    [Header("Rotation")]
     public float rotationSpeed = 20f;
     public float targetRotationSpeed = 20f;
     [SerializeField] private float rotationSmoothTime = 0.6f;
 
-    [Header("Orbits follow rotation")]
     [Range(0f, 1f)] public float orbitRotationInfluence = 1f;
     public float orbitReferenceSpeed = 20f;
 
@@ -56,6 +54,13 @@ public class PixelPlanet : MonoBehaviour
     public event Action Generated;
     public event Action Rendered;
 
+    public event Action CodeChanged;
+
+    public Func<string> ExtraCodeWriter;
+    public Action<string> ExtraCodeReader;
+
+    public void NotifyCodeChanged() => CodeChanged?.Invoke();
+
     public float Angle => angle;
     public float OrbitTime => orbitTime;
     public bool IsGenerated => tex != null;
@@ -70,7 +75,15 @@ public class PixelPlanet : MonoBehaviour
 
     public int IdentitySeed => unchecked(TerrainSeed * 100003 + PaletteSeed);
 
-    public string WorldCode => string.Join("-", seeds);
+    public string WorldCode
+    {
+        get
+        {
+            string code = string.Join("-", seeds);
+            string extra = ExtraCodeWriter?.Invoke();
+            return string.IsNullOrEmpty(extra) ? code : code + "+" + extra;
+        }
+    }
 
     Texture2D tex;
     Color32[] pixels;
@@ -132,6 +145,14 @@ public class PixelPlanet : MonoBehaviour
     {
         if (string.IsNullOrEmpty(code)) return false;
 
+        string extra = null;
+        int cut = code.IndexOf('+');
+        if (cut >= 0)
+        {
+            extra = code.Substring(cut + 1);
+            code = code.Substring(0, cut);
+        }
+
         const long Mod = 2147483647;
 
         var runs = new int[PartCount];
@@ -159,6 +180,7 @@ public class PixelPlanet : MonoBehaviour
 
         if (runCount == 1)
         {
+            ExtraCodeReader?.Invoke(extra);
             ApplySingleSeed(runs[0]);
             return true;
         }
@@ -168,6 +190,7 @@ public class PixelPlanet : MonoBehaviour
         for (int i = 0; i < PartCount; i++)
             seeds[i] = runs[i] % SeedMax;
 
+        ExtraCodeReader?.Invoke(extra);
         Rebuild(AllDirty());
         return true;
     }

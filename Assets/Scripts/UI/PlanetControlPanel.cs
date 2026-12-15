@@ -87,12 +87,21 @@ public class PlanetControlPanel : MonoBehaviour
     void OnEnable()
     {
         planet.Generated += SyncUI;
+        planet.CodeChanged += SyncCode;
         if (planet.IsGenerated) SyncUI();
+        
     }
 
     void OnDisable()
     {
         planet.Generated -= SyncUI;
+        planet.CodeChanged -= SyncCode;
+    }
+
+    void SyncCode()
+    {
+        if (codeField != null && !codeField.isFocused)
+            codeField.SetTextWithoutNotify(planet.WorldCode);
     }
 
     void OnCodeSubmitted(string text)
