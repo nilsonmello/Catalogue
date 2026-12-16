@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class CatalogueAudio : MonoBehaviour
 {
@@ -28,6 +29,13 @@ public class CatalogueAudio : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.7f;
     [SerializeField] private bool rememberSettings = true;
 
+    [SerializeField] private Slider masterSlider;
+    [SerializeField] private Slider musicSlider;
+    [SerializeField] private Slider sfxSlider;
+    [SerializeField] private Toggle muteToggle;
+    [SerializeField] private bool previewSfxOnSlide = true;
+    [SerializeField, Min(0.05f)] private float previewInterval = 0.15f;
+
     public float MasterVolume => masterVolume;
     public float MusicVolume => musicVolume;
     public float SfxVolume => sfxVolume;
@@ -39,6 +47,7 @@ public class CatalogueAudio : MonoBehaviour
     float ambientFade;
     bool ambientStarted;
     string lastCode;
+    float lastPreviewTime;
 
     void Awake()
     {
@@ -75,12 +84,28 @@ public class CatalogueAudio : MonoBehaviour
         }
 
         if (selector != null) selector.SelectionChanged += OnSelection;
+
+        BindSlider(masterSlider, masterVolume, OnMasterSlider);
+        BindSlider(musicSlider, musicVolume, OnMusicSlider);
+        BindSlider(sfxSlider, sfxVolume, OnSfxSlider);
+
+        if (muteToggle != null)
+        {
+            muteToggle.SetIsOnWithoutNotify(Muted);
+            muteToggle.onValueChanged.AddListener(SetMuted);
+        }
     }
 
     void OnDisable()
     {
         if (planet != null) planet.Generated -= OnGenerated;
         if (selector != null) selector.SelectionChanged -= OnSelection;
+
+        UnbindSlider(masterSlider, OnMasterSlider);
+        UnbindSlider(musicSlider, OnMusicSlider);
+        UnbindSlider(sfxSlider, OnSfxSlider);
+
+        if (muteToggle != null) muteToggle.onValueChanged.RemoveListener(SetMuted);
     }
 
     void Start()
@@ -106,6 +131,44 @@ public class CatalogueAudio : MonoBehaviour
         {
             PlaySfx(uiClickClip, 0.6f);
         }
+    }
+
+    static void BindSlider(Slider slider, float value, UnityEngine.Events.UnityAction<float> callback)
+    {
+        if (slider == null) return;
+
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.wholeNumbers = false;
+        slider.SetValueWithoutNotify(value);
+        slider.onValueChanged.AddListener(callback);
+    }
+
+    static void UnbindSlider(Slider slider, UnityEngine.Events.UnityAction<float> callback)
+    {
+        if (slider != null) slider.onValueChanged.RemoveListener(callback);
+    }
+
+    void OnMasterSlider(float v) => SetMasterVolume(v);
+    void OnMusicSlider(float v) => SetMusicVolume(v);
+
+    void OnSfxSlider(float v)
+    {
+        SetSfxVolume(v);
+
+        if (!previewSfxOnSlide || uiClickClip == null) return;
+        if (Time.unscaledTime - lastPreviewTime < previewInterval) return;
+
+        lastPreviewTime = Time.unscaledTime;
+        PlaySfx(uiClickClip, 0.6f);
+    }
+
+    void RefreshUI()
+    {
+        if (masterSlider != null) masterSlider.SetValueWithoutNotify(masterVolume);
+        if (musicSlider != null) musicSlider.SetValueWithoutNotify(musicVolume);
+        if (sfxSlider != null) sfxSlider.SetValueWithoutNotify(sfxVolume);
+        if (muteToggle != null) muteToggle.SetIsOnWithoutNotify(Muted);
     }
 
     void StartAmbient()
@@ -153,10 +216,10 @@ public class CatalogueAudio : MonoBehaviour
         src.PlayOneShot(clip, volume * sfxVolume * masterVolume);
     }
 
-    public void SetMasterVolume(float v) { masterVolume = Mathf.Clamp01(v); Save(); }
-    public void SetMusicVolume(float v)  { musicVolume = Mathf.Clamp01(v);  Save(); }
-    public void SetSfxVolume(float v)    { sfxVolume = Mathf.Clamp01(v);    Save(); }
-    public void SetMuted(bool value)     { Muted = value; Save(); }
+    public void SetMasterVolume(float v) { masterVolume = Mathf.Clamp01(v); Save(); RefreshUI(); }
+    public void SetMusicVolume(float v)  { musicVolume = Mathf.Clamp01(v);  Save(); RefreshUI(); }
+    public void SetSfxVolume(float v)    { sfxVolume = Mathf.Clamp01(v);    Save(); RefreshUI(); }
+    public void SetMuted(bool value)     { Muted = value; Save(); RefreshUI(); }
     public void ToggleMute()             => SetMuted(!Muted);
 
     void Save()

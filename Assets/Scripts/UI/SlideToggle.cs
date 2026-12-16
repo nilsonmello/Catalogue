@@ -1,4 +1,6 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [System.Serializable]
@@ -16,6 +18,9 @@ public class SlideToggle : MonoBehaviour
 {
     [SerializeField] private Button button;
     [SerializeField] private RectTransform target;
+
+    [SerializeField] private KeyCode toggleKey = KeyCode.None;
+    [SerializeField] private bool ignoreWhileTyping = true;
 
     [SerializeField] private Vector2 offset = new Vector2(300f, 0f);
     [SerializeField] private float duration = 0.35f;
@@ -52,6 +57,9 @@ public class SlideToggle : MonoBehaviour
 
     void Update()
     {
+        if (toggleKey != KeyCode.None && Input.GetKeyDown(toggleKey) && !(ignoreWhileTyping && TypingInInputField()))
+            Toggle();
+
         float goal = moved ? 1f : 0f;
 
         if (!Mathf.Approximately(progress, goal))
@@ -112,5 +120,17 @@ public class SlideToggle : MonoBehaviour
         if (g.components != null)
             foreach (var c in g.components)
                 if (c != null) c.enabled = visible;
+    }
+
+    static bool TypingInInputField()
+    {
+        var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+        if (selected == null) return false;
+
+        var tmp = selected.GetComponent<TMP_InputField>();
+        if (tmp != null && tmp.isFocused) return true;
+
+        var legacy = selected.GetComponent<InputField>();
+        return legacy != null && legacy.isFocused;
     }
 }
