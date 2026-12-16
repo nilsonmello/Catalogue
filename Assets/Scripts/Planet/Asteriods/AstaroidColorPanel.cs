@@ -18,15 +18,6 @@ public class AsteroidColorPanel : MonoBehaviour
 
     [SerializeField] private RectTransform container;
     [SerializeField] private Vector2 swatchSize = new Vector2(20f, 20f);
-    [SerializeField] private Color[] presets =
-    {
-        new Color32(0x8a, 0x7f, 0x8c, 255),
-        new Color32(0x7d, 0x6e, 0x66, 255),
-        new Color32(0x9a, 0x88, 0x78, 255), 
-        new Color32(0xb8, 0xc4, 0xd6, 255),
-        new Color32(0x8c, 0x5a, 0x4a, 255),
-        new Color32(0x6b, 0x8a, 0x7a, 255),
-    };
 
     [SerializeField] private Button resetButton;
     [SerializeField] private Slider hueSlider;
@@ -142,11 +133,16 @@ public class AsteroidColorPanel : MonoBehaviour
 
     void BuildSwatches()
     {
-        if (container == null) return;
+        if (container == null || spawner == null || spawner.settings == null) return;
 
-        foreach (var color in presets)
+        var colors = spawner.settings.colors;
+        if (colors == null) return;
+
+        foreach (var color in colors)
         {
-            var go = new GameObject("Ring Swatch", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
+            var go = new GameObject("Ring Swatch",
+                typeof(RectTransform), typeof(Image), typeof(Button),
+                typeof(LayoutElement), typeof(SelectableUI));
             go.transform.SetParent(container, false);
 
             var img = go.GetComponent<Image>();
